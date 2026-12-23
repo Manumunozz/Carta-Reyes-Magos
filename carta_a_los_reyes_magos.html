@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Carta a los Reyes Magos</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cinzel Decorative para títulos y Quicksand para lectura -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Quicksand:wght@400;500;600;700&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: radial-gradient(circle at top, #1e1b4b 0%, #0f172a 50%, #020617 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .font-royal {
+            font-family: 'Cinzel Decorative', cursive;
+        }
+
+        .font-handwriting {
+            font-family: 'Dancing Script', cursive;
+        }
+
+        /* Animación de estrellas y nieve sutil */
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        .star {
+            position: fixed;
+            background-color: #fde047;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: twinkle infinite ease-in-out;
+            z-index: 0;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .floating {
+            animation: float 4s ease-in-out infinite;
+        }
+
+        /* Efecto de brillo dorado en el título */
+        .gold-text {
+            background: linear-gradient(135deg, #fef08a 0%, #f59e0b 50%, #fde047 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 4px 12px rgba(245, 158, 11, 0.35));
+        }
+
+        /* Sello de lacre real */
+        .wax-seal {
+            background: radial-gradient(circle at 30% 30%, #dc2626 0%, #991b1b 70%, #7f1d1d 100%);
+            box-shadow: 0 6px 14px rgba(127, 29, 29, 0.45), inset 0 2px 4px rgba(255, 255, 255, 0.25), inset 0 -3px 6px rgba(0, 0, 0, 0.35);
+            border: 2px dashed rgba(254, 202, 202, 0.35);
+        }
+
+        /* Estilo de papel pergamino */
+        .parchment {
+            background-color: #fefce8;
+            background-image: 
+                radial-gradient(#fde68a 0.7px, transparent 0.7px),
+                linear-gradient(to right, rgba(217, 119, 6, 0.06) 0%, transparent 10%, transparent 90%, rgba(217, 119, 6, 0.06) 100%);
+            background-size: 20px 20px, 100% 100%;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.55), inset 0 0 60px rgba(180, 83, 9, 0.14);
+        }
+
+        /* Estilos de impresión para que la carta salga perfecta en papel */
+        @media print {
+            body {
+                background: white !important;
+                color: black !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .parchment {
+                box-shadow: none !important;
+                border: 2px solid #d97706 !important;
+                background: #fffef5 !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 2rem !important;
+            }
+            input, textarea, select {
+                border: none !important;
+                background: transparent !important;
+                box-shadow: none !important;
+                resize: none !important;
+            }
+        }
+
+        /* Confeti */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            top: -10px;
+            z-index: 100;
+            pointer-events: none;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(105vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* Personalización de inputs */
+        .wish-input:focus {
+            outline: none;
+            border-color: #d97706;
+            box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.2);
+        }
+
+        .king-card.selected {
+            border-color: #d97706;
+            background-color: #fef3c7;
+            transform: scale(1.04);
+            box-shadow: 0 10px 15px -3px rgba(217, 119, 6, 0.2);
+        }
+    </style>
+</head>
+<body class="text-slate-800 py-6 px-3 sm:py-10 sm:px-6 relative">
+
+    <!-- Contenedor de estrellas generadas por JS -->
+    <div id="stars-container"></div>
+
+    <!-- Encabezado principal -->
+    <header class="text-center mb-6 sm:mb-8 relative z-10 no-print">
+        <div class="inline-block floating mb-2">
+            <span class="text-4xl sm:text-5xl drop-shadow-lg">⭐</span>
+        </div>
+        <h1 class="font-royal text-3xl sm:text-5xl gold-text tracking-wide px-2">
+            Carta a los Reyes Magos
+        </h1>
+        <p class="text-amber-100/80 mt-2 text-sm sm:text-base max-w-md mx-auto">
+            Escribe tus deseos desde el corazón y envíalos directamente a Oriente.
+        </p>
+
+        <!-- Cuenta atrás mágica -->
+        <div id="countdown-box" class="mt-4 inline-flex items-center gap-2 sm:gap-4 bg-slate-900/70 backdrop-blur-md border border-amber-400/30 px-4 py-2 rounded-full text-amber-200 text-xs sm:text-sm font-semibold shadow-lg">
+            <span>✨ Faltan:</span>
+            <span id="countdown-text" class="text-amber-300 font-bold tracking-wide">Calculando...</span>
+            <span>para la noche de Reyes</span>
+        </div>
+    </header>
+
+    <!-- Carta / Pergamino Principal -->
+    <main class="relative z-10 max-w-3xl mx-auto">
+        <div class="parchment rounded-3xl border-4 border-amber-600/40 p-5 sm:p-10 relative overflow-hidden">
+            
+            <!-- Esquinas decorativas doradas -->
+            <div class="absolute top-3 left-3 w-8 h-8 border-t-4 border-l-4 border-amber-500/60 rounded-tl-xl pointer-events-none"></div>
+            <div class="absolute top-3 right-3 w-8 h-8 border-t-4 border-r-4 border-amber-500/60 rounded-tr-xl pointer-events-none"></div>
+            <div class="absolute bottom-3 left-3 w-8 h-8 border-b-4 border-l-4 border-amber-500/60 rounded-bl-xl pointer-events-none"></div>
+            <div class="absolute bottom-3 right-3 w-8 h-8 border-b-4 border-r-4 border-amber-500/60 rounded-br-xl pointer-events-none"></div>
+
+            <!-- Cabecera de la Carta -->
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b-2 border-amber-300/60 pb-4 mb-6 gap-3">
+                <div>
+                    <h2 class="font-royal text-xl sm:text-2xl text-amber-900">Queridos Reyes Magos:</h2>
+                    <p class="text-xs sm:text-sm text-amber-700 font-medium">Desde Oriente con ilusión ✨</p>
+                </div>
+                <div class="flex items-center gap-2 bg-amber-100/70 px-3 py-1.5 rounded-full border border-amber-300 text-xs sm:text-sm text-amber-900 font-semibold">
+                    <span>📍</span>
+                    <input type="text" id="city-input" value="Triana, Sevilla" placeholder="Tu ciudad (ej: Sevilla)" 
+                           class="bg-transparent focus:outline-none w-32 sm:w-40 placeholder-amber-700/50 text-amber-950 font-semibold">
+                </div>
+            </div>
+
+            <!-- Datos del remitente -->
+            <section class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                <div>
+                    <label for="sender-name" class="block text-sm font-bold text-amber-900 mb-1">Me llamo:</label>
+                    <input type="text" id="sender-name" value="Manuel" placeholder="Escribe tu nombre..." 
+                           class="wish-input w-full px-4 py-2.5 rounded-xl border-2 border-amber-200 bg-white/80 text-amber-950 font-medium placeholder-amber-400">
+                </div>
+                <div>
+                    <label for="sender-age" class="block text-sm font-bold text-amber-900 mb-1">Tengo:</label>
+                    <input type="text" id="sender-age" value="El espíritu de un niño en Navidad" placeholder="Ej: 8 años" 
+                           class="wish-input w-full px-4 py-2.5 rounded-xl border-2 border-amber-200 bg-white/80 text-amber-950 font-medium placeholder-amber-400">
+                </div>
+            </section>
+
+            <!-- Comportamiento -->
+            <section class="mb-7">
+                <label class="block text-sm font-bold text-amber-900 mb-2">Este año me he portado...</label>
+                <div class="border-2 border-amber-500 bg-amber-100 text-amber-900 font-semibold py-2.5 px-4 rounded-xl text-sm">
+                    😇 ¡Superbien! Un verdadero ángel
+                </div>
+            </section>
+
+            <!-- Rey Favorito -->
+            <section class="mb-7">
+                <label class="block text-sm font-bold text-amber-900 mb-2">Mi Rey Mago favorito es:</label>
+                <div class="flex items-center gap-3 p-3 rounded-2xl border-2 border-amber-500 bg-amber-100/80 max-w-xs">
+                    <span class="text-3xl sm:text-4xl">👑</span>
+                    <div>
+                        <span class="font-royal text-sm sm:text-base text-amber-950 font-bold block">Melchor</span>
+                        <span class="text-xs text-amber-700">Oro</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Lista de Deseos / Regalos -->
+            <section class="mb-7">
+                <div class="flex justify-between items-center mb-2">
+                    <label class="block text-sm font-bold text-amber-900">🎁 Mis deseos para este año:</label>
+                    <button type="button" id="add-wish-btn" class="no-print text-xs sm:text-sm font-bold text-amber-700 hover:text-amber-900 bg-amber-200/70 hover:bg-amber-300/70 px-3 py-1 rounded-full transition-colors flex items-center gap-1">
+                        <span>+</span> Añadir otro
+                    </button>
+                </div>
+                
+                <div id="wishes-list" class="space-y-2.5">
+                    <!-- Deseo 1 -->
+                    <div class="wish-row flex items-center gap-2">
+                        <span class="text-amber-600 font-bold text-sm w-5 text-center">1.</span>
+                        <input type="text" value="Unos auriculares nuevos 🎧" placeholder="Algo que te haga mucha ilusión..." 
+                               class="wish-input flex-1 px-4 py-2.5 rounded-xl border-2 border-amber-200 bg-white/85 text-amber-950 font-medium placeholder-amber-400 text-sm sm:text-base">
+                    </div>
+                    <!-- Deseo 2 -->
+                    <div class="wish-row flex items-center gap-2">
+                        <span class="text-amber-600 font-bold text-sm w-5 text-center">2.</span>
+                        <input type="text" value="Una moto 🏍️" placeholder="Un juego, libro o aventura..." 
+                               class="wish-input flex-1 px-4 py-2.5 rounded-xl border-2 border-amber-200 bg-white/85 text-amber-950 font-medium placeholder-amber-400 text-sm sm:text-base">
+                    </div>
+                    <!-- Deseo 3 -->
+                    <div class="wish-row flex items-center gap-2">
+                        <span class="text-amber-600 font-bold text-sm w-5 text-center">3.</span>
+                        <input type="text" value="Un ordenador 💻" placeholder="Un deseo bonito para los demás..." 
+                               class="wish-input flex-1 px-4 py-2.5 rounded-xl border-2 border-amber-200 bg-white/85 text-amber-950 font-medium placeholder-amber-400 text-sm sm:text-base">
+                    </div>
+                    <!-- Deseo 4 -->
+                    <div class="wish-row flex items-center gap-2">
+                        <span class="text-amber-600 font-bold text-sm w-5 text-center">4.</span>
+                        <input type="text" value="Unas botas de fútbol ⚽" placeholder="Otro deseo especial..." 
+                               class="wish-input flex-1 px-4 py-2.5 rounded-xl border-2 border-amber-200 bg-white/85 text-amber-950 font-medium placeholder-amber-400 text-sm sm:text-base">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Mensaje personal -->
+            <section class="mb-7">
+                <label for="personal-note" class="block text-sm font-bold text-amber-900 mb-1">
+                    Un mensaje personal (o dónde dejaré los zapatos y el agua para los camellos):
+                </label>
+                <textarea id="personal-note" rows="3" 
+                          placeholder="Ej: Dejaré leche, polvorones y un poquito de agua junto al árbol. ¡Gracias por venir!"
+                          class="wish-input w-full px-4 py-2.5 rounded-xl border-2 border-amber-200 bg-white/80 text-amber-950 font-medium placeholder-amber-400 text-sm sm:text-base">En la mesa del salón os dejo tres copitas de anís, unos polvorones de Estepa y un cuenco bien grande de agua para los camellos. ¡Gracias por no perder nunca el camino!</textarea>
+            </section>
+
+            <!-- Firma y Sello Real -->
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 border-t-2 border-amber-300/60 pt-5 relative">
+                <div class="flex items-center gap-3">
+                    <div class="wax-seal w-14 h-14 rounded-full flex items-center justify-center text-amber-200 font-royal text-xs font-bold shrink-0 rotate-[-8deg]" title="Sello Real de Oriente">
+                        <div class="text-center leading-tight">
+                            <span class="block text-lg">👑</span>
+                            <span class="text-[9px] tracking-widest">ORIENTE</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="w-full sm:w-auto text-right">
+                    <p class="text-xs font-bold text-amber-800 uppercase tracking-wider mb-1">Con mucho cariño,</p>
+                    <p id="signature-preview" class="font-handwriting text-3xl text-amber-950 min-h-[2.25rem]">
+                        Manuel
+                    </p>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Botones de Acción (Ocultos al imprimir) -->
+        <div class="mt-6 flex flex-col sm:flex-row justify-center items-center gap-3 sm:gap-4 no-print px-2">
+            <button type="button" id="send-btn" 
+                    class="w-full sm:w-auto bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-extrabold py-3.5 px-8 rounded-full shadow-lg shadow-amber-500/30 transform transition hover:-translate-y-0.5 active:scale-95 flex items-center justify-center gap-2 text-base">
+                <span>🐪</span> Enviar a Oriente
+            </button>
+            
+            <button type="button" id="print-btn" 
+                    class="w-full sm:w-auto bg-slate-800/90 hover:bg-slate-700 text-amber-200 border border-amber-400/40 font-bold py-3.5 px-6 rounded-full shadow-lg transition flex items-center justify-center gap-2 text-sm sm:text-base">
+                <span>🖨️</span> Imprimir / Guardar PDF
+            </button>
+
+            <button type="button" id="reset-btn" 
+                    class="w-full sm:w-auto bg-transparent hover:bg-white/10 text-slate-300 font-semibold py-3 px-5 rounded-full transition text-sm">
+                Limpiar carta
+            </button>
+        </div>
+    </main>
+
+    <!-- Modal de confirmación mágica (En lugar de alert) -->
+    <div id="magic-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm hidden p-4 no-print">
+        <div class="bg-amber-50 border-4 border-amber-400 rounded-3xl max-w-md w-full p-6 sm:p-8 text-center shadow-2xl transform transition-all">
+            <div class="text-5xl sm:text-6xl mb-3">🌟</div>
+            <h3 class="font-royal text-2xl text-amber-900 mb-2">¡Carta Enviada!</h3>
+            <p id="modal-message" class="text-amber-800 font-medium mb-6 text-sm sm:text-base">
+                Los pajes reales acaban de recoger tu carta y se la llevan volando en camello hacia el lejano Oriente.
+            </p>
+            <div class="flex flex-col gap-2">
+                <button type="button" id="close-modal-btn" 
+                        class="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 rounded-full shadow-md transition">
+                    ¡Qué emoción! Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="text-center text-slate-400 text-xs mt-10 pb-4 relative z-10 no-print">
+        Hecho con magia e ilusión para la noche más especial del año ✨
+    </footer>
+
+    <script>
+        // Variables de estado
+        let selectedKing = 'Melchor';
+        let selectedBehavior = '¡Superbien! Un verdadero ángel 😇';
+
+        // Referencias al DOM
+        const starsContainer = document.getElementById('stars-container');
+        const senderNameInput = document.getElementById('sender-name');
+        const signaturePreview = document.getElementById('signature-preview');
+        const wishesList = document.getElementById('wishes-list');
+        const addWishBtn = document.getElementById('add-wish-btn');
+        const sendBtn = document.getElementById('send-btn');
+        const printBtn = document.getElementById('print-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const magicModal = document.getElementById('magic-modal');
+        const modalMessage = document.getElementById('modal-message');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+
+        // Generar estrellas de fondo de forma aleatoria
+        function createStars() {
+            const count = 55;
+            for (let i = 0; i < count; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                const size = Math.random() * 3 + 1.5;
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.top = `${Math.random() * 100}%`;
+                star.style.left = `${Math.random() * 100}%`;
+                star.style.animationDuration = `${Math.random() * 3 + 2}s`;
+                star.style.animationDelay = `${Math.random() * 3}s`;
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // Cuenta atrás en tiempo real hasta la noche del 5 de enero
+        function updateCountdown() {
+            const countdownEl = document.getElementById('countdown-text');
+            if (!countdownEl) return;
+
+            const now = new Date();
+            let targetYear = now.getFullYear();
+            // La noche de Reyes es la madrugada del 5 al 6 de enero
+            let target = new Date(targetYear, 0, 5, 23, 59, 59);
+            if (now > target) {
+                target = new Date(targetYear + 1, 0, 5, 23, 59, 59);
+            }
+
+            const diff = target - now;
+            if (diff <= 0) {
+                countdownEl.textContent = '¡Ya están aquí!';
+                return;
+            }
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const minutes = Math.floor((diff / (1000 * 60)) % 60);
+            const seconds = Math.floor((diff / 1000) % 60);
+
+            countdownEl.textContent = `${days}d ${hours}h ${minutes}m ${seconds}s`;
+        }
+        }
+
+        // Actualizar firma en tiempo real
+        senderNameInput.addEventListener('input', () => {
+            const val = senderNameInput.value.trim();
+            signaturePreview.textContent = val ? val : 'Tu nombre';
+        });
+
+        // Añadir un nuevo deseo a la lista
+        addWishBtn.addEventListener('click', () => {
+            const currentCount = wishesList.querySelectorAll('.wish-row').length;
+            if (currentCount >= 10) return; // Límite razonable de 10 deseos
+
+            const row = document.createElement('div');
+            row.className = 'wish-row flex items-center gap-2';
+            row.innerHTML = `
+                <span class="text-amber-600 font-bold text-sm w-5 text-center">${currentCount + 1}.</span>
+                <input type="text" placeholder="Otro deseo especial..." 
+                       class="wish-input flex-1 px-4 py-2 rounded-xl border-2 border-amber-200 bg-white/80 text-amber-950 font-medium placeholder-amber-400 text-sm sm:text-base">
+                <button type="button" class="remove-wish-btn no-print text-amber-500 hover:text-red-500 font-bold px-2 py-1 rounded-lg transition-colors" title="Quitar">✕</button>
+            `;
+            
+            row.querySelector('.remove-wish-btn').addEventListener('click', () => {
+                row.remove();
+                renumberWishes();
+            });
+
+            wishesList.appendChild(row);
+        });
+
+        // Renumerar deseos tras eliminar alguno
+        function renumberWishes() {
+            const rows = wishesList.querySelectorAll('.wish-row');
+            rows.forEach((row, index) => {
+                row.querySelector('span').textContent = `${index + 1}.`;
+            });
+        }
+
+        // Efecto de confeti dorado y festivo
+        function launchConfetti() {
+            const colors = ['#f59e0b', '#fde047', '#ef4444', '#3b82f6', '#10b981', '#a855f7'];
+            for (let i = 0; i < 60; i++) {
+                const conf = document.createElement('div');
+                conf.className = 'confetti';
+                conf.style.left = `${Math.random() * 100}vw`;
+                conf.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                conf.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+                conf.style.animationDuration = `${Math.random() * 2 + 2.5}s`;
+                conf.style.animationDelay = `${Math.random() * 0.5}s`;
+                document.body.appendChild(conf);
+                setTimeout(() => conf.remove(), 5000);
+            }
+        }
+
+        // Enviar carta (Muestra el modal mágico)
+        sendBtn.addEventListener('click', () => {
+            const name = senderNameInput.value.trim() || 'pequeño/a soñador/a';
+            modalMessage.innerHTML = `¡Gracias, <strong>${name}</strong>! El paje real de <strong>${selectedKing}</strong> ha recogido tu carta con mucha ilusión. ¡No olvides acostarte temprano la noche del 5 de enero!`;
+            magicModal.classList.remove('hidden');
+            launchConfetti();
+        });
+
+        // Cerrar modal
+        closeModalBtn.addEventListener('click', () => {
+            magicModal.classList.add('hidden');
+        });
+
+        // Imprimir o guardar como PDF
+        printBtn.addEventListener('click', () => {
+            window.print();
+        });
+
+        // Limpiar el formulario
+        resetBtn.addEventListener('click', () => {
+            document.getElementById('city-input').value = '';
+            senderNameInput.value = '';
+            document.getElementById('sender-age').value = '';
+            document.getElementById('personal-note').value = '';
+            signaturePreview.textContent = 'Tu nombre';
+            wishesList.querySelectorAll('input').forEach(inp => inp.value = '');
+        });
+
+        // Inicialización
+        window.onload = () => {
+            createStars();
+            updateCountdown();
+            setInterval(updateCountdown, 1000);
+        };
+    </script>
+</body>
+</html>
